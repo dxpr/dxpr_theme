@@ -18,7 +18,7 @@
 function custom_css_theme_settings_css($theme, &$css, array $palette) {
   if (theme_get_setting('custom_css_site', $theme)) {
     $css .= "/* Custom CSS */\n";
-    $css .= trim(theme_get_setting('custom_css_site', $theme));
+    $css .= trim(theme_get_setting('custom_css_site', $theme), " \n\r\t\v\0");
     $css .= "\n\n";
   }
 }
