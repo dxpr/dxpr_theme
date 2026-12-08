@@ -223,7 +223,7 @@ function dxpr_theme_post_update_n6_strip_custom_javascript_script_tags() {
     }
 
     $stripped = preg_replace('/<\/?script\b[^>]*>/i', '', $custom_js);
-    $stripped = trim($stripped);
+    $stripped = trim($stripped, " \n\r\t\v\0");
     if ($stripped !== $custom_js) {
       $config->set('custom_javascript_site', $stripped)->save();
       $updated[] = $theme_name;
