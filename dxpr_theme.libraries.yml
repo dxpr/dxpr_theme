@@ -231,6 +231,7 @@ enhanced-dropdowns:
       vendor/enhanced-dropdowns/dist/css/main.min.css: { minified: true }
   dependencies:
     - core/drupal
+    - core/once
 
 active-trail:
   js:
