@@ -5,13 +5,16 @@
  * DXPR Theme settings.
  */
 
+use Drupal\dxpr_theme\ThemeSettings;
 use Drupal\media\Entity\Media;
 use Drupal\node\Entity\NodeType;
 
 /**
- * Implements hook_form_FORM_ID_alter().
+ * Builds the DXPR Theme settings form.
+ *
+ * @see dxpr_theme_form_system_theme_settings_alter()
  */
-function dxpr_theme_form_system_theme_settings_alter(&$form, &$form_state, $form_id = NULL) {
+function _dxpr_theme_settings_form_alter(&$form, &$form_state, $form_id = NULL) {
   global $base_path;
   // @code
   // A bug in D7 and D8 causes the theme to load twice.
@@ -95,7 +98,7 @@ function dxpr_theme_form_system_theme_settings_alter(&$form, &$form_state, $form
     '#title' => t('Web Icons'),
     '#description' => t('Upload an icon that will be automatically resized for iOS, Android, and PWA use. Recommended minimum size: 512x512 pixels.'),
     '#allowed_bundles' => ['image'],
-    '#default_value' => theme_get_setting('web_icons_upload'),
+    '#default_value' => ThemeSettings::get('web_icons_upload'),
     '#cardinality' => 1,
     '#group' => 'web_icons',
   ];

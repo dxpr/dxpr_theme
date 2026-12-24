@@ -5,6 +5,8 @@
  * Applying theme font settings.
  */
 
+use Drupal\dxpr_theme\ThemeSettings;
+use Drupal\Core\File\FileExists;
 use Drupal\Core\File\FileSystemInterface;
 
 /**
@@ -17,11 +19,11 @@ use Drupal\Core\File\FileSystemInterface;
  */
 function fonts_theme_settings_controller(array &$variables) {
   $dxpr_theme_fonts = [];
-  $dxpr_theme_fonts[] = theme_get_setting('body_font_face');
-  $dxpr_theme_fonts[] = theme_get_setting('headings_font_face');
-  $dxpr_theme_fonts[] = theme_get_setting('nav_font_face');
-  $dxpr_theme_fonts[] = theme_get_setting('sitename_font_face');
-  $dxpr_theme_fonts[] = theme_get_setting('blockquote_font_face');
+  $dxpr_theme_fonts[] = ThemeSettings::get('body_font_face');
+  $dxpr_theme_fonts[] = ThemeSettings::get('headings_font_face');
+  $dxpr_theme_fonts[] = ThemeSettings::get('nav_font_face');
+  $dxpr_theme_fonts[] = ThemeSettings::get('sitename_font_face');
+  $dxpr_theme_fonts[] = ThemeSettings::get('blockquote_font_face');
 
   $dxpr_theme_fonts = array_unique($dxpr_theme_fonts);
   $requested_google_fonts = [];
@@ -52,7 +54,7 @@ function fonts_theme_settings_controller(array &$variables) {
 
   // Bold headings need the bold face of the headings font, otherwise the
   // browser synthesises a faux bold from the picked weight.
-  if (theme_get_setting('headings_bold')) {
+  if (ThemeSettings::get('headings_bold')) {
     require_once \Drupal::service('extension.list.theme')->getPath('dxpr_theme') . '/dxpr_theme_callbacks.inc';
     $bold_font = _dxpr_theme_headings_bold_font();
     if ($bold_font && $bold_font['available'] && !$bold_font['already_bold']) {
@@ -189,7 +191,7 @@ function _dxpr_theme_cache_google_fonts(array $google_fonts, string $fonts_folde
 
     preg_match('/[A-Za-z0-9_\-\.]+\.[A-Za-z0-9]+$/i', $font_source, $font_name);
     $file_name = $fonts_folder_uri . '/' . $font_name[0];
-    $file_repository->writeData($google_font_source, $file_name, FileSystemInterface::EXISTS_REPLACE);
+    $file_repository->writeData($google_font_source, $file_name, enum_exists(FileExists::class) ? FileExists::Replace : FileSystemInterface::EXISTS_REPLACE);
 
     // Update font-face to use local links.
     if ($wrapper = \Drupal::service('stream_wrapper_manager')->getViaUri($file_name)) {
@@ -199,7 +201,7 @@ function _dxpr_theme_cache_google_fonts(array $google_fonts, string $fonts_folde
     }
   }
 
-  $file_repository->writeData($font_face, $fonts_folder_uri . '/font-face.css', FileSystemInterface::EXISTS_REPLACE);
+  $file_repository->writeData($font_face, $fonts_folder_uri . '/font-face.css', enum_exists(FileExists::class) ? FileExists::Replace : FileSystemInterface::EXISTS_REPLACE);
   $state->set('dxpr_theme_fonts_update', strtotime("+1 week"));
   $state->set('dxpr_theme_stored_fonts', implode(',', $google_fonts));
 }

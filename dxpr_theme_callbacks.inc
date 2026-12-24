@@ -5,7 +5,9 @@
  * DXPR Theme helper functions.
  */
 
+use Drupal\dxpr_theme\ThemeSettings;
 use Drupal\Component\Serialization\Json;
+use Drupal\Core\File\FileExists;
 use Drupal\Core\File\FileSystemInterface;
 
 /**
@@ -49,7 +51,7 @@ function dxpr_theme_css_cache_build(string $theme) {
   $dir_writable = \Drupal::service('file_system')
     ->prepareDirectory($dir, FileSystemInterface::CREATE_DIRECTORY);
 
-  $palette = unserialize((theme_get_setting('color_palette', $theme) ?? ''), [
+  $palette = unserialize((ThemeSettings::get('color_palette', $theme) ?? ''), [
     'allowed_classes' => FALSE,
   ]) ?: NULL;
 
@@ -84,7 +86,7 @@ function dxpr_theme_css_cache_build(string $theme) {
   foreach ($callbacks as $function_name) {
     $function_name($theme, $css, $palette);
   }
-  $file_object = \Drupal::service('file.repository')->writeData($css, $dxpr_theme_css_file, FileSystemInterface::EXISTS_REPLACE);
+  $file_object = \Drupal::service('file.repository')->writeData($css, $dxpr_theme_css_file, enum_exists(FileExists::class) ? FileExists::Replace : FileSystemInterface::EXISTS_REPLACE);
   if ($dir_writable && $file_object) {
     $message = t('DXPR Theme CSS file cache built for %theme', ['%theme' => $theme]);
     \Drupal::messenger()->addMessage($message);
@@ -107,16 +109,16 @@ function dxpr_theme_css_cache_build(string $theme) {
     _drupal_flush_css_js();
   }
   // Clear the render cache so pages pick up the new CSS.
-  \Drupal::cache('render')->invalidateAll();
+  \Drupal::cache('render')->deleteAll();
   // Clear page-level caches so anonymous visitors get fresh responses.
   if (\Drupal::hasService('cache.page')) {
-    \Drupal::cache('page')->invalidateAll();
+    \Drupal::cache('page')->deleteAll();
   }
   if (\Drupal::hasService('cache.dynamic_page_cache')) {
-    \Drupal::cache('dynamic_page_cache')->invalidateAll();
+    \Drupal::cache('dynamic_page_cache')->deleteAll();
   }
   // Clear the discovery cache for library definitions.
-  \Drupal::cache('discovery')->invalidateAll();
+  \Drupal::cache('discovery')->deleteAll();
   // Invalidate the library info cache.
   $library_discovery = \Drupal::service('library.discovery');
   if (method_exists($library_discovery, 'clear')) {
@@ -182,7 +184,7 @@ function _dxpr_theme_settings_add_css(string $setting, string $property): string
  *   CSS variable, e.g. "var(--prefix-name)".
  */
 function _dxpr_theme_setting_get_css_var(string $setting): string {
-  $value = theme_get_setting($setting);
+  $value = ThemeSettings::get($setting);
   // A saved value of 0 (for example opacity 0) is a valid value.
   if ($value !== NULL && $value !== '' && $value !== FALSE) {
     $css_var = str_replace('_', '-', $setting);
@@ -530,7 +532,7 @@ function _dxpr_theme_google_font_variants(string $family): array {
  *   "already_bold" (the picked variant is a bold face already).
  */
 function _dxpr_theme_headings_bold_font(?string $theme = NULL): ?array {
-  $font_key = theme_get_setting('headings_font_face', $theme);
+  $font_key = ThemeSettings::get('headings_font_face', $theme);
   if (!is_string($font_key) || substr($font_key, 0, 1) !== '0') {
     return NULL;
   }
