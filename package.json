@@ -18,7 +18,6 @@
     "eslint": "^8.57.0",
     "eslint-config-airbnb": "^19",
     "eslint-config-prettier": "^10",
-    "eslint-detailed-reporter": "^0",
     "eslint-plugin-babel": "^5",
     "eslint-plugin-import": "^2",
     "eslint-plugin-jsx-a11y": "^6",
@@ -28,10 +27,7 @@
     "grunt": "^1",
     "grunt-babel": "^8",
     "grunt-contrib-concat": "^2",
-    "grunt-contrib-jshint": "^3",
-    "grunt-contrib-nodeunit": "^5",
     "grunt-contrib-watch": "^1",
-    "grunt-postcss": "^0.9.0",
     "grunt-sass": "^3",
     "grunt-terser": "^2",
     "grunt-webpack": "^7.0.0",
@@ -64,5 +60,11 @@
     "dxb_slider": "^2.0.0",
     "postcss": "^8.5.6",
     "reinvented-color-wheel": "^0.4.0"
+  },
+  "overrides": {
+    "globule": {
+      "lodash": "^4.18.1",
+      "minimatch": "^3.1.5"
+    }
   }
 }
