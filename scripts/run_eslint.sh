@@ -9,8 +9,8 @@ PATHS=(js/dist)
 
 # create eslint-report.htlm for easier tracing and fixing
 if [ "$REPORT_ENABLED" = 'true' ]; then
-  # eslint js -f node_modules/eslint-detailed-reporter/lib/detailed.js -o out/eslint-report.html
-  npx eslint "${PATHS[@]}" --format stylish -f node_modules/eslint-detailed-reporter/lib/detailed.js -o out/eslint-report.html || true
+  # eslint js -f html -o out/eslint-report.html
+  npx eslint "${PATHS[@]}" -f html -o out/eslint-report.html || true
   echo "eslint-report.html created"
 fi
 
