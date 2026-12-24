@@ -7,6 +7,7 @@
 
 use Drupal\dxpr_theme\ThemeSettings;
 use Drupal\Component\Serialization\Json;
+use Drupal\Core\File\FileExists;
 use Drupal\Core\File\FileSystemInterface;
 
 /**
@@ -85,7 +86,7 @@ function dxpr_theme_css_cache_build(string $theme) {
   foreach ($callbacks as $function_name) {
     $function_name($theme, $css, $palette);
   }
-  $file_object = \Drupal::service('file.repository')->writeData($css, $dxpr_theme_css_file, FileSystemInterface::EXISTS_REPLACE);
+  $file_object = \Drupal::service('file.repository')->writeData($css, $dxpr_theme_css_file, enum_exists(FileExists::class) ? FileExists::Replace : FileSystemInterface::EXISTS_REPLACE);
   if ($dir_writable && $file_object) {
     $message = t('DXPR Theme CSS file cache built for %theme', ['%theme' => $theme]);
     \Drupal::messenger()->addMessage($message);
@@ -108,16 +109,16 @@ function dxpr_theme_css_cache_build(string $theme) {
     _drupal_flush_css_js();
   }
   // Clear the render cache so pages pick up the new CSS.
-  \Drupal::cache('render')->invalidateAll();
+  \Drupal::cache('render')->deleteAll();
   // Clear page-level caches so anonymous visitors get fresh responses.
   if (\Drupal::hasService('cache.page')) {
-    \Drupal::cache('page')->invalidateAll();
+    \Drupal::cache('page')->deleteAll();
   }
   if (\Drupal::hasService('cache.dynamic_page_cache')) {
-    \Drupal::cache('dynamic_page_cache')->invalidateAll();
+    \Drupal::cache('dynamic_page_cache')->deleteAll();
   }
   // Clear the discovery cache for library definitions.
-  \Drupal::cache('discovery')->invalidateAll();
+  \Drupal::cache('discovery')->deleteAll();
   // Invalidate the library info cache.
   $library_discovery = \Drupal::service('library.discovery');
   if (method_exists($library_discovery, 'clear')) {

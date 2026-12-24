@@ -10,9 +10,11 @@ use Drupal\media\Entity\Media;
 use Drupal\node\Entity\NodeType;
 
 /**
- * Implements hook_form_FORM_ID_alter().
+ * Builds the DXPR Theme settings form.
+ *
+ * @see dxpr_theme_form_system_theme_settings_alter()
  */
-function dxpr_theme_form_system_theme_settings_alter(&$form, &$form_state, $form_id = NULL) {
+function _dxpr_theme_settings_form_alter(&$form, &$form_state, $form_id = NULL) {
   global $base_path;
   // @code
   // A bug in D7 and D8 causes the theme to load twice.

@@ -6,6 +6,7 @@
  */
 
 use Drupal\dxpr_theme\ThemeSettings;
+use Drupal\Core\File\FileExists;
 use Drupal\Core\File\FileSystemInterface;
 
 /**
@@ -190,7 +191,7 @@ function _dxpr_theme_cache_google_fonts(array $google_fonts, string $fonts_folde
 
     preg_match('/[A-Za-z0-9_\-\.]+\.[A-Za-z0-9]+$/i', $font_source, $font_name);
     $file_name = $fonts_folder_uri . '/' . $font_name[0];
-    $file_repository->writeData($google_font_source, $file_name, FileSystemInterface::EXISTS_REPLACE);
+    $file_repository->writeData($google_font_source, $file_name, enum_exists(FileExists::class) ? FileExists::Replace : FileSystemInterface::EXISTS_REPLACE);
 
     // Update font-face to use local links.
     if ($wrapper = \Drupal::service('stream_wrapper_manager')->getViaUri($file_name)) {
@@ -200,7 +201,7 @@ function _dxpr_theme_cache_google_fonts(array $google_fonts, string $fonts_folde
     }
   }
 
-  $file_repository->writeData($font_face, $fonts_folder_uri . '/font-face.css', FileSystemInterface::EXISTS_REPLACE);
+  $file_repository->writeData($font_face, $fonts_folder_uri . '/font-face.css', enum_exists(FileExists::class) ? FileExists::Replace : FileSystemInterface::EXISTS_REPLACE);
   $state->set('dxpr_theme_fonts_update', strtotime("+1 week"));
   $state->set('dxpr_theme_stored_fonts', implode(',', $google_fonts));
 }

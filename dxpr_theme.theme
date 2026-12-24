@@ -572,6 +572,17 @@ function dxpr_theme_theme_suggestions_form_element_alter(array &$suggestions, ar
 }
 
 /**
+ * Implements hook_form_FORM_ID_alter() for system_theme_settings.
+ *
+ * Drupal 12 only finds theme hooks in the .theme file and in hook classes, not
+ * in theme-settings.php.
+ */
+function dxpr_theme_form_system_theme_settings_alter(&$form, &$form_state, $form_id = NULL) {
+  require_once __DIR__ . '/theme-settings.php';
+  _dxpr_theme_settings_form_alter($form, $form_state, $form_id);
+}
+
+/**
  * Implements hook_form_FORM_ID_alter().
  */
 function dxpr_theme_form_search_form_alter(&$form, FormStateInterface $form_state, $form_id) {
