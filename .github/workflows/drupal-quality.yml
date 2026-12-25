@@ -27,7 +27,8 @@ jobs:
           cd "$site"
           composer config repositories.pr path "$GITHUB_WORKSPACE"
           php -r '$file = "composer.json"; $data = json_decode(file_get_contents($file), true, 512, JSON_THROW_ON_ERROR); $data["extra"]["installer-paths"] = json_decode($argv[1], true, 512, JSON_THROW_ON_ERROR) + $data["extra"]["installer-paths"]; file_put_contents($file, json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) . PHP_EOL);' '{"web/themes/contrib/dxpr_theme": ["dxpr/dxpr_theme"]}'
-          composer require 'dxpr/dxpr_theme:*@dev' --no-update
+          # Only the 5.0 betas of Bootstrap5 support Drupal 12.
+          composer require 'dxpr/dxpr_theme:*@dev' 'drupal/bootstrap5:^5@beta' --no-update
           analyse=(web/themes/contrib/dxpr_theme)
           composer require --dev 'phpstan/phpstan:^2' 'mglaman/phpstan-drupal:^2' \
             'phpstan/phpstan-deprecation-rules:^2' --no-update
