@@ -6,7 +6,7 @@ jobs:
   emdash-lint:
     runs-on: ubicloud-standard-2
     steps:
-    - uses: actions/checkout@v6
+    - uses: actions/checkout@v7
 
     - name: Check for em dashes and double dashes
       run: |
