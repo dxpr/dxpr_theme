@@ -103,8 +103,8 @@ html.html--dxpr-theme-nav-mobile--open {
         .bs-dropdown-item-wrapper > .dropdown-item {
           font-size: var(--dxt-setting-nav-mobile-font-size);
           font-weight: inherit;
-          white-space: normal;
           overflow-wrap: break-word;
+          white-space: normal;
 
           --bs-dropdown-indent-step: calc(var(--dxt-setting-nav-font-size) / 2);
         }
