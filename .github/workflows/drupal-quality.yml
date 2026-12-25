@@ -27,7 +27,8 @@ jobs:
           cd "$site"
           composer config repositories.pr path "$GITHUB_WORKSPACE"
           php -r '$file = "composer.json"; $data = json_decode(file_get_contents($file), true, 512, JSON_THROW_ON_ERROR); $data["extra"]["installer-paths"] = json_decode($argv[1], true, 512, JSON_THROW_ON_ERROR) + $data["extra"]["installer-paths"]; file_put_contents($file, json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) . PHP_EOL);' '{"web/themes/contrib/dxpr_theme": ["dxpr/dxpr_theme"]}'
-          composer require 'dxpr/dxpr_theme:*@dev' --no-update
+          # Only the 5.0 betas of Bootstrap5 support Drupal 12.
+          composer require 'dxpr/dxpr_theme:*@dev' 'drupal/bootstrap5:^5@beta' --no-update
           analyse=(web/themes/contrib/dxpr_theme)
           composer require --dev 'phpstan/phpstan:^2' 'mglaman/phpstan-drupal:^2' \
             'phpstan/phpstan-deprecation-rules:^2' --no-update
@@ -42,5 +43,21 @@ jobs:
               level: 1
               drupal:
                   drupal_root: web
+              ignoreErrors:
+                  # Only runs on older Drupal versions: the code checks first.
+                  - '#^Access to undefined constant Drupal\\Core\\File\\FileSystemInterface\:\:EXISTS_REPLACE\.$#'
+                  - '#^Call to deprecated function theme_get_setting\(\)#'
+                  -
+                      identifiers: [function.notFound, loadIncludes.moduleNotFound]
+                      path: web/themes/contrib/dxpr_theme/dxpr_theme.post_update.php
+                  # Works until Drupal 13; the replacement needs Drupal 11.5.
+                  - '#^Call to deprecated function drupal_static\(\)#'
+                  # Redundant but harmless checks.
+                  -
+                      identifier: isset.variable
+                      path: web/themes/contrib/dxpr_theme/dxpr_theme.theme
+                  -
+                      identifiers: [isset.variable, variable.undefined]
+                      path: web/themes/contrib/dxpr_theme/features/sooper-header/header-theme-settings-css.inc
           NEON
           vendor/bin/phpstan analyse --configuration=drupal-quality.neon --no-progress --memory-limit=1G "${analyse[@]}"
