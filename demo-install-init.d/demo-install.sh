@@ -54,7 +54,12 @@ drush site-install lightning_dxpr lightning_dxpr_demo_select.demo_select=$DXPR_D
 # Allow accessing website assets
 chmod -R 777 docroot/sites/default/files
 
-drush -y config-set --input-format=yaml dxpr_builder.settings json_web_token eyJhbGciOiJQUzI1NiIsImtpZCI6IjR6RGRXS1pGNGRfbXprcVVMc2tYb3ItcE96bGRITFN0WGI1Q1pUX3d4UnMifQ.eyJpc3MiOiJodHRwczpcL1wvZHhwci5jb20iLCJzdWIiOiIyMDAyNiIsImF1ZCI6Imh0dHBzOlwvXC9wYWNrYWdlcy5keHByLmNvbSIsInNjb3BlIjoiZHhwclwvZHhwcl9idWlsZGVyIiwiZHhwcl90aWVyIjoiYnVzaW5lc3MiLCJqdGkiOiIyZWU5NTAxZTMxMzc3NDIzOTAyNzMxMTdmZTFmZWIxMTUzOTA5NjEzMDJmZmQxY2U5YjIwMjBjZWM5YjUzNTIwIn0.BXnpSvUCeJl-yBIEpNkncAmTRgm-I9GD0bq0Tu_bH1cXGSNScmLLKEPxA5sndY4VKjQiKg9IN_sUuXZ1Xn3N3NC4ABofYkhOWCYzObh9MOleSGa-AuqYuig4ZAZNJSg-98Q1ULX98hVUSl1EcJx266EDF7cf49cC_AOmq7j9nKLDdaWvXydtTh6p6pYiXaeazw5rqYVnX7IKw9g2IJQ2PI79NjFPLgjtR-sUgEfDP72oaMbOPjBhrwPsmjFWWX2Gh8denebcDJuDGDC3LlGwHDVJ5yY0QCxShBHp_CS0LTkBZPNeubRlaoFhSQ0_R-NS_GDKQN1EYgKCc5tjfabzSb5IRd2vq0FwzyEaacIzpsPrV86KvOPWWm3YNHUGmtC241y5SSyl88DmUL4AppbFV9lL871DGsEBkdmJuN-VxTw3y0aM4-9h-_iBtsZXK9mxshGm3lIgi6BXfsG4nsQJmDt9lQ6jOwYQ87Vm_m73JIhtG3oypnXGw50DTKHCf6meXzcto4pympnV_M9kT-EfSZCAUHNttAI-jlf0KOkkoGZuVOCEDlXhZvPp19LsmDwN6jvKKcMX7MKMggdphbwIaJAGYhPPOaDy4uRQ7wKMg67Z4MSmW_7PnTOAMZ3OcrQGywaHhr7l8BYR8Z6dilBBZlk08EG4C4UK53vxuan9nh4
+# The product key comes from the environment (DXPR_BUILDER_JWT) and never from this file.
+if [ -n "${DXPR_BUILDER_JWT:-}" ]; then
+  drush -y config-set --input-format=yaml dxpr_builder.settings json_web_token "$DXPR_BUILDER_JWT" >/dev/null
+else
+  echo "DXPR_BUILDER_JWT is not set: DXPR Builder is installed without a product key."
+fi
 
 ### Enable the DXPR analytics
 if [ "$DXPR_RECORD_ANALYTICS" = true ] ; then
