@@ -28,7 +28,7 @@
     "grunt-babel": "^8",
     "grunt-contrib-concat": "^2",
     "grunt-contrib-watch": "^1",
-    "grunt-sass": "^3",
+    "grunt-sass": "^4",
     "grunt-terser": "^2",
     "grunt-webpack": "^7.0.0",
     "postcss-cli": "^11.0.0",
